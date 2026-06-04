@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>出入境計算器</title>
+</head>
+<body>
+  <h1>出入境計算器</h1>
+
+  <label>上次入境日期：</label>
+  <input type="date" id="startDate"><br><br>
+
+  <label>上次出境日期：</label>
+  <input type="date" id="endDate"><br><br>
+
+  <label>這次打算什麼時候入境？：</label>
+  <input type="date" id="newStartDate"><br><br>
+
+
+  <button onclick="calDate()">計算天數</button>
+
+  <h2 id="result"></h2>
+
+  <script>
+    function calDate() {
+      let start = new Date(document.getElementById("startDate").value);
+      let end = new Date(document.getElementById("endDate").value);
+      let newStart = new Date(document.getElementById("newStartDate").value);
+
+      let d180Ago = new Date(newStart);
+      d180Ago.setDate(d180Ago.getDate() - 180);
+      if (end > newStart) {
+        end = newStart;
+      }
+      if (end < d180Ago) {
+        document.getElementById("result").innerText =
+          "過去180天裡，你沒有在日本境內停留過";
+        return;
+      }else if (start < d180Ago) {
+        start = d180Ago;
+      }
+      let stayedTime = end - start;
+      let stayedDays = stayedTime / (1000 * 60 * 60 * 24) +1; // 加1是因為入境和出境當天都算一天
+      let newEnd = new Date(newStart);
+      newEnd.setDate(newEnd.getDate() + 179 - stayedDays); // 179是因為入境當天也算一天
+      let remaining = 180 - stayedDays;
+      console.log({
+        start,
+        end,
+        newStart,
+        newEnd,
+        d180Ago,
+        stayedDays,
+        remaining
+      });
+      document.getElementById("result").innerHTML =
+        "過去180天裡，你已在日本境內 " + stayedDays + " 天<br>" +
+        "這次如果在"+ newStart.toLocaleDateString() +"入境，<br>" +
+        "你可以在日本境內停留到 "+ newEnd.toLocaleDateString() +" <br>"+
+        "也就是" + remaining + " 天";
+    }
+  </script>
+</body>
+</html>
